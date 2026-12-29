@@ -90,7 +90,7 @@ own `.mlb`, or feed `sources.mlb` to `tools/polybuild` (Poly/ML).
 
 ## Tests
 
-24 deterministic checks: the SplitMix64 reference output for seed 0
+28 deterministic checks: the SplitMix64 reference output for seed 0
 (`0xe220a8397b1dcdaf`, ...), seed reproducibility, unbiased `nextInt` range
 coverage, `nextReal` range, token/byte generation, and that `split` yields
 independent yet reproducible streams. Run `make all-tests`.

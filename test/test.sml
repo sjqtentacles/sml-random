@@ -62,6 +62,16 @@ struct
       val () = checkInt "bound 2^30 accepts 2^64 - 4"
                  (1073741820, #1 (Random.nextInt edge 1073741824))
 
+      (* Negative seeds are the two's complement word on every compiler. *)
+      val () = section "fromInt"
+      fun first g = hx (#1 (Random.nextWord g))
+      val () = checkString "fromInt ~1" ("e4d971771b652c20", first (Random.fromInt ~1))
+      val () = checkString "fromInt ~2^31"
+                 (first (Random.fromSeed 0wxFFFFFFFF80000000), first (Random.fromInt ~2147483648))
+      val () = checkString "fromInt 0" (first (Random.fromSeed 0w0), first (Random.fromInt 0))
+      val () = checkString "fromInt 2^31 - 1"
+                 (first (Random.fromSeed 0wx7FFFFFFF), first (Random.fromInt 2147483647))
+
       val () = section "nextReal in [0,1)"
       val () =
         let
