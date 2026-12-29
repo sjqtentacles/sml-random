@@ -46,6 +46,22 @@ struct
       val () = checkBool "nextInt bound 1 is always 0"
                  (true, #1 (Random.nextInt (Random.fromSeed 0w42) 1) = 0)
 
+      (* The first word from this seed is 0xFFFFFFFFFFFFFFFC and the second is
+         0x1E95EE2FAAB900FB. For bound 6 exactly 2^64 mod 6 = 4 words must be
+         rejected, 0xFFFFFFFFFFFFFFFC being the smallest of them. *)
+      val () = section "nextInt rejection boundary"
+      val edge = Random.fromSeed 0wx64B7F4BAC4D723AF
+      val (e1, edge1) = Random.nextWord edge
+      val (e2, _) = Random.nextWord edge1
+      val () = checkString "edge words" ("fffffffffffffffc 1e95ee2faab900fb", hx e1 ^ " " ^ hx e2)
+      val () = checkInt "bound 6 rejects 2^64 - 4" (5, #1 (Random.nextInt edge 6))
+      (* 2^64 mod 5 = 1, so only 0xFFFFFFFFFFFFFFFF is rejected. *)
+      val () = checkInt "bound 5 accepts 2^64 - 4" (2, #1 (Random.nextInt edge 5))
+      (* A power of two never needs rejection. *)
+      val () = checkInt "bound 8 accepts 2^64 - 4" (4, #1 (Random.nextInt edge 8))
+      val () = checkInt "bound 2^30 accepts 2^64 - 4"
+                 (1073741820, #1 (Random.nextInt edge 1073741824))
+
       val () = section "nextReal in [0,1)"
       val () =
         let

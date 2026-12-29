@@ -5,14 +5,16 @@
 A small, deterministic, splittable pseudo-random generator for Standard ML,
 based on [SplitMix64](https://dl.acm.org/doi/10.1145/2714064.2660195).
 
-`sml-random` gives the web stack reproducible randomness for session IDs,
-CSRF nonces, jitter, and sampling -- seeded, immutable, and identical across
-runs and compilers. The state is a value (no mutation), so generators can be
+`sml-random` gives reproducible randomness for test fixtures, simulation,
+jitter, and sampling -- seeded, immutable, and identical across runs and
+compilers. The state is a value (no mutation), so generators can be
 copied, replayed, and `split` into independent streams.
 
-> **Not cryptographically secure.** For unguessable secrets, seed it from a
-> real entropy source at the impure edge, or use HMAC-based tokens from
-> `sml-crypto`.
+> **Not cryptographically secure, however it is seeded.** The state is one
+> 64-bit word and the output function is invertible, so a single `nextWord`
+> output reveals every earlier and later value. Do not use it for session IDs,
+> CSRF nonces, OAuth verifiers, keys, or any other secret: take those bytes
+> directly from the operating system's entropy source.
 
 Pure Standard ML over the Basis library -- no dependencies. Verified on
 **MLton** and **Poly/ML** against the SplitMix64 reference vectors.
@@ -42,7 +44,7 @@ threading state is explicit and replay is trivial.
 
 ```sml
 val g = Random.fromSeed 0w12345
-val (sessionId, g) = Random.hexToken g 32
+val (fixtureId, g) = Random.hexToken g 32
 val (dieRoll, g) = Random.nextInt g 6        (* 0..5 *)
 val (left, right) = Random.split g           (* two independent streams *)
 ```
@@ -88,7 +90,7 @@ own `.mlb`, or feed `sources.mlb` to `tools/polybuild` (Poly/ML).
 
 ## Tests
 
-19 deterministic checks: the SplitMix64 reference output for seed 0
+24 deterministic checks: the SplitMix64 reference output for seed 0
 (`0xe220a8397b1dcdaf`, ...), seed reproducibility, unbiased `nextInt` range
 coverage, `nextReal` range, token/byte generation, and that `split` yields
 independent yet reproducible streams. Run `make all-tests`.

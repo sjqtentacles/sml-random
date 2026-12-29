@@ -62,8 +62,9 @@ struct
     else
       let
         val b = Word64.fromInt bound
-        (* rejection sampling to avoid modulo bias *)
-        val limit = 0wxFFFFFFFFFFFFFFFF - (0wxFFFFFFFFFFFFFFFF mod b)
+        (* rejection sampling to avoid modulo bias: drop the top 2^64 mod b
+           words, so the number of accepted words is a multiple of b *)
+        val limit = 0wxFFFFFFFFFFFFFFFF - ((0w0 - b) mod b)
         fun loop st =
           let val (w, st') = nextWord st
           in
