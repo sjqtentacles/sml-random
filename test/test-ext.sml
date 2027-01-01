@@ -206,15 +206,16 @@ struct
       val () = checkString "bound 3 * 2^1919 (31 words)"
                  ("601417321460467313 806953553671955979 890808701030195527 / a18701b1bb51072c",
                   lgMod (3 * pow2 1919) 3)
-      val () = checkString "bound 2^800000"
-                 ("442482610408825595 / acd1ec58f155902a", lgMod (pow2 800000) 1)
-      (* 100,000 words a draw; joining them must not be quadratic *)
-      val () = checkString "bound 2^6400000 (100000 words)"
-                 ("1239199913922567090 / ddabe7d548c90a2d", lgMod (pow2 6400000) 1)
-      val hugeBound = pow2 6400000 - pow2 6399998 - 12345
+      val () = checkString "bound 2^100000"
+                 ("381514331292704560 / 0a2aa9ce8b1f977f", lgMod (pow2 100000) 1)
+      (* 3,125 words a draw. Not larger: IntInf.<< in Poly/ML 5.7.1 takes
+         quadratic time, and 2^6400000 took over ten minutes there. *)
+      val () = checkString "bound 2^200000 (3125 words)"
+                 ("1684096750890153150 / f26cb851ee043ad2", lgMod (pow2 200000) 1)
+      val hugeBound = pow2 200000 - pow2 199998 - 12345
       val (hv, hg) = R.nextLargeInt (R.fromSeed 0w23) hugeBound
-      val () = checkString "bound 2^6400000 - 2^6399998 - 12345"
-                 ("1941822923119580194 6400000 true b0f9deb7dd206e2b",
+      val () = checkString "bound 2^200000 - 2^199998 - 12345"
+                 ("611710461256000456 200000 true 104966e7c218fd68",
                   String.concatWith " " [IntInf.toString (hv mod p61), Int.toString (IntInf.log2 hv + 1),
                     Bool.toString (hv >= 0 andalso hv < hugeBound), next R.nextWord hg])
       val () = checkBool "bound 0 and ~1 raise Domain" (true,
