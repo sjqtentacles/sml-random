@@ -1,6 +1,7 @@
 fun runAllSuites () =
   ( Harness.reset ()
   ; RandomTests.run ()
+  ; RandomExtTests.run ()
   ; Harness.run () )
 
 fun main () =
